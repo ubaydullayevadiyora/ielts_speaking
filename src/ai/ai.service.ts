@@ -4,48 +4,35 @@ import axios from 'axios';
 
 @Injectable()
 export class AiService {
-  AI_URL: string | undefined;
+  private AI_URL: string | undefined;
 
   constructor(private configService: ConfigService) {
     this.AI_URL = this.configService.get<string>('AI_URL');
   }
 
   async generatePart1(): Promise<any> {
-    try {
-      const response = await axios.post(`${this.AI_URL}/generate-part1`);
-      return response.data;
-    } catch (error) {
-      console.error(
-        'AI request error (part1):',
-        error.response?.data || error.message,
-      );
-      throw new Error('Failed to fetch AI response for Part1');
-    }
+    const res = await axios.get(`${this.AI_URL}/generate-part1`);
+    return res.data;
   }
 
   async generatePart2(): Promise<any> {
-    try {
-      const response = await axios.post(`${this.AI_URL}/generate-part2`);
-      return response.data;
-    } catch (error) {
-      console.error(
-        'AI request error (part2):',
-        error.response?.data || error.message,
-      );
-      throw new Error('Failed to fetch AI response for Part2');
-    }
+    const res = await axios.get(`${this.AI_URL}/generate-part2`);
+    return res.data;
   }
 
   async generatePart3(): Promise<any> {
-    try {
-      const response = await axios.post(`${this.AI_URL}/generate-part3`);
-      return response.data;
-    } catch (error) {
-      console.error(
-        'AI request error (part3):',
-        error.response?.data || error.message,
-      );
-      throw new Error('Failed to fetch AI response for Part3');
-    }
+    const res = await axios.get(`${this.AI_URL}/generate-part3`);
+    return res.data;
+  }
+
+  async evaluate(audioPath: string) {
+    // AI endpoint POST
+    const response = await axios.post(`${this.AI_URL}/evaluate`, { audioPath });
+    return response.data; // { score, feedback }
+  }
+
+  async aggregateResults(payload: any): Promise<any> {
+    const res = await axios.post(`${this.AI_URL}/aggregate-results`, payload);
+    return res.data;
   }
 }

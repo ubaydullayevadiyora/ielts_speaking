@@ -4,10 +4,7 @@ export class CreateAnswerDto {
   @IsNumber()
   questionId: number;
 
-  @IsString()
-  text: string;
-
   @IsOptional()
   @IsString()
-  audioUrl?: string;
+  audioUrl: string;
 }

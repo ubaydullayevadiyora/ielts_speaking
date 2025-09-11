@@ -1,26 +1,40 @@
-import { Injectable } from '@nestjs/common';
-import { CreateResultDto } from './dto/create-result.dto';
-import { UpdateResultDto } from './dto/update-result.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Result } from './entities/result.entity';
 
 @Injectable()
 export class ResultService {
-  create(createResultDto: CreateResultDto) {
-    return 'This action adds a new result';
+  constructor(
+    @InjectRepository(Result)
+    private readonly resultRepo: Repository<Result>,
+  ) {}
+
+  async findAll(): Promise<Result[]> {
+    return await this.resultRepo.find();
   }
 
-  findAll() {
-    return `This action returns all result`;
+  async findOne(id: number): Promise<Result> {
+    const result = await this.resultRepo.findOne({ where: { id } });
+    if (!result) {
+      throw new NotFoundException(`Result with ID ${id} not found`);
+    }
+    return result;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} result`;
+  async create(data: Partial<Result>): Promise<Result> {
+    const result = this.resultRepo.create(data);
+    return await this.resultRepo.save(result);
   }
 
-  update(id: number, updateResultDto: UpdateResultDto) {
-    return `This action updates a #${id} result`;
+  async update(id: number, data: Partial<Result>): Promise<Result> {
+    const result = await this.findOne(id);
+    Object.assign(result, data);
+    return await this.resultRepo.save(result);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} result`;
+  async remove(id: number): Promise<void> {
+    const result = await this.findOne(id);
+    await this.resultRepo.remove(result);
   }
 }

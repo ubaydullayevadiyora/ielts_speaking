@@ -4,9 +4,14 @@ import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import expressBasicAuth from 'express-basic-auth';
+import { WinstonModule } from 'nest-winston';
+import { winstonConfig } from './common/logger/winston.logger';
+import { AllExceptionsFilter } from './common/errors/error.handling';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+async function start() {
+  const app = await NestFactory.create(AppModule, {
+    logger: WinstonModule.createLogger(winstonConfig), // Winston global logger
+  });
 
   // Basic Auth for Swagger
   app.use(
@@ -22,6 +27,8 @@ async function bootstrap() {
 
   // Global prefix
   app.setGlobalPrefix('api');
+
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   // ValidationPipe
   app.useGlobalPipes(
@@ -79,4 +86,4 @@ async function bootstrap() {
   console.log(`Server running at http://localhost:${PORT}`);
 }
 
-bootstrap();
+start();

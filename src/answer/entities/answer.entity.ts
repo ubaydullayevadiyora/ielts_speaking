@@ -9,9 +9,6 @@ export class Answer {
   @ManyToOne(() => Question, { eager: true })
   question: Question;
 
-  @Column()
-  text: string;
-
   @Column({ nullable: true })
   audioUrl: string;
 
@@ -20,4 +17,5 @@ export class Answer {
 
   @Column({ nullable: true })
   feedback: string;
+  text: any;
 }

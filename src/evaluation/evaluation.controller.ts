@@ -1,31 +1,43 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { EvaluationService } from './evaluation.service';
-import { CreateEvaluationDto } from './dto/create-evaluation.dto';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBody } from '@nestjs/swagger';
 
-@ApiTags('evaluation') 
+@ApiTags('Evaluation')
 @Controller()
 export class EvaluationController {
-  constructor(private evalService: EvaluationService) {}
+  constructor(private readonly evaluationService: EvaluationService) {}
 
   @Post('evaluate')
-  @ApiOperation({ summary: 'Evaluate answers submitted by the user' })
-  @ApiResponse({
-    status: 200,
-    description: 'Evaluation completed successfully',
+  @ApiOperation({ summary: 'Evaluate user answers via AI' })
+  @ApiBody({
+    description: 'Array of user answers',
+    examples: {
+      default: {
+        summary: 'Sample input',
+        value: { answers: [{ question: { id: 1, part: 1, text: 'Sample question?' }, text: 'My answer...', audioUrl: 'audio/path.mp3' }] },
+      },
+    },
   })
-  @ApiResponse({ status: 400, description: 'Invalid input data' })
-  async evaluate(@Body() dto: CreateEvaluationDto) {
-    return this.evalService.evaluate(dto.answers);
+  async evaluate(@Body() payload: { answers: any[] }) {
+    const result = await this.evaluationService.evaluate(payload.answers);
+    return { success: true, data: result };
   }
 
   @Post('aggregate-results')
-  @ApiOperation({ summary: 'Aggregate all evaluation results' })
-  @ApiResponse({
-    status: 200,
-    description: 'Aggregation completed successfully',
+  @ApiOperation({
+    summary: 'Aggregate results and calculate final band via AI',
   })
-  async aggregate() {
-    return this.evalService.aggregateResults();
+  @ApiBody({
+    description: 'Input data for aggregation',
+    examples: {
+      default: {
+        summary: 'Sample aggregation input',
+        value: {},
+      },
+    },
+  })
+  async aggregateResults(@Body() payload: any) {
+    const finalResult = await this.evaluationService.aggregateResults(payload);
+    return { success: true, data: finalResult };
   }
 }
