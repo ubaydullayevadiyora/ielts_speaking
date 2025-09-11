@@ -2,7 +2,6 @@ import {
   WebSocketGateway,
   SubscribeMessage,
   MessageBody,
-  ConnectedSocket,
 } from '@nestjs/websockets';
 import { AnswerService } from './answer.service';
 import * as fs from 'fs';
@@ -32,12 +31,12 @@ export class AnswerGateway {
     const chunks = this.buffers.get(data.questionId) || [];
     const audioBuffer = Buffer.concat(chunks);
 
-    // serverda saqlash
+    // save in server
     const fileName = `answer-${data.questionId}-${Date.now()}.webm`;
     const filePath = path.join(__dirname, '../../uploads', fileName);
     fs.writeFileSync(filePath, audioBuffer);
 
-    // DB ga saqlash + AI evaluation
+    // save in DB + AI evaluation
     const answer = await this.answerService.saveAudio(
       data.questionId,
       filePath,

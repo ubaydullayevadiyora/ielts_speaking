@@ -14,14 +14,14 @@ export class EvaluationService {
 
   // Foydalanuvchi javoblarini AI ga yuborib, score va feedback DB ga saqlash
   async evaluate(answers: Answer[]) {
-    // DBdagi savollarni tayyorlaymiz
+    // questions in DB
     const questions = answers.map((a) => ({
       id: a.question.id,
       part: a.question.part,
       text: a.question.text,
     }));
 
-    // AIga yuboriladigan payload
+    // AI payload
     const payload = {
       questions,
       answers: answers.map((a) => ({
@@ -43,7 +43,7 @@ export class EvaluationService {
         });
       }
 
-      // AI javobini DBga saqlash
+      // AI answers save to DB
       for (const res of aiResult) {
         const ans = answers.find((a) => a.question.id === res.questionId);
         if (ans) {

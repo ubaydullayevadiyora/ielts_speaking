@@ -40,10 +40,10 @@ export class QuestionsService {
       const aiResponse = await this.aiService.generatePart2();
       // console.log('AI Response Part2:', aiResponse);
 
-      // cue card textni olish
+      // cue card get text
       const cueText = aiResponse.question ?? '';
 
-      // DB ga saqlash
+      // save in DB
       const cueCard = this.questionRepo.create({
         text: cueText,
         part: PartTypeEnum.PART2,
